@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mimas"
+version = "0.1.0"
+description = "Project Mimas — agentic commerce simulator CLI"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "typer",
+    "rich",
+    "pydantic>=2.0",
+    "openai",
+    "sqlmodel",
+    "psycopg[binary]",
+    "python-dotenv",
+    "httpx",
+]
+
+[project.scripts]
+mimas = "mimas.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
