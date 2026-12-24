@@ -191,7 +191,7 @@ def _prompt_competitors(
 
 
 def _render_results(result: SimulationResult) -> None:
-    """Render Win Rate panel, per-profile verdict table, and recurring signals."""
+    """Render Win Rate panel, per-profile scorecards table, and recurring signals."""
     win_pct = result.win_rate * 100.0
     summary_text = (
         f"[bold]Target:[/bold] {result.target_name}\n"
@@ -199,29 +199,43 @@ def _render_results(result: SimulationResult) -> None:
         f"[bold]Model:[/bold] {result.model_used}\n"
         f"[bold]Win Rate:[/bold] [bold green]{win_pct:.1f}%[/bold green] "
         f"({result.wins}/{result.total_profiles} profiles)\n"
-        f"[bold]Average Rank:[/bold] {result.average_rank:.2f}"
+        f"[bold]Average Rank:[/bold] {result.average_rank:.2f}\n"
+        f"[bold]Average Score:[/bold] {result.average_target_score:.1f} / 100"
     )
     console.print(Panel(summary_text, title="Simulation Summary", border_style="cyan"))
 
     table = Table(title="Per-Profile Verdicts", show_lines=True)
     table.add_column("Profile", style="bold")
+    table.add_column("Score (Target vs Winner)", justify="center")
     table.add_column("Rank", justify="center")
     table.add_column("Verdict")
-    table.add_column("Failure Bucket")
-    table.add_column("Cited Memory Signal")
+    table.add_column("Target Deductions")
+    table.add_column("Cited Memory Signals")
 
     for r in result.results:
+        score_str = f"{r.target_score:.1f} vs {r.winner_score:.1f}"
         verdict_str = (
-            f"[green]WIN ({r.winning_product_name})[/green]"
+            "[green]WIN[/green]"
             if r.target_won
             else f"[red]LOSS -> {r.winning_product_name}[/red]"
         )
-        cited = r.verdict.cited_memory_signals[0] if r.verdict.cited_memory_signals else "—"
+        deductions_str = (
+            "; ".join(
+                f"-{p.points_docked} {p.failure_bucket}" for p in r.target_penalties
+            )
+            or "None"
+        )
+        cited = (
+            " | ".join(r.verdict.cited_memory_signals[:2])
+            if r.verdict.cited_memory_signals
+            else "—"
+        )
         table.add_row(
             r.profile_label,
+            score_str,
             str(r.target_rank),
             verdict_str,
-            r.verdict.failure_bucket,
+            deductions_str,
             cited,
         )
 
@@ -235,14 +249,18 @@ def _render_results(result: SimulationResult) -> None:
         "\n".join(f"• ({count}x) {reason}" for reason, count in result.top_loss_reasons)
         or "• None"
     )
-    bucket_lines = ", ".join(
-        f"{bucket}: {count}" for bucket, count in result.failure_bucket_counts.items()
+    bucket_lines = (
+        ", ".join(
+            f"{bucket}: {count}"
+            for bucket, count in result.failure_bucket_counts.items()
+        )
+        or "None"
     )
     console.print(
         Panel(
             f"[bold green]Top Win Signals:[/bold green]\n{win_lines}\n\n"
             f"[bold red]Top Loss Reasons:[/bold red]\n{loss_lines}\n\n"
-            f"[bold]Failure Buckets:[/bold] {bucket_lines}",
+            f"[bold]Target Failure Buckets:[/bold] {bucket_lines}",
             title="Diagnostics",
             border_style="magenta",
         )
@@ -264,6 +282,7 @@ def _persist_and_collect_feedback(
 
     diagnostics = {
         "average_rank": result.average_rank,
+        "average_target_score": result.average_target_score,
         "failure_bucket_counts": result.failure_bucket_counts,
         "top_win_signals": result.top_win_signals,
         "top_loss_reasons": result.top_loss_reasons,

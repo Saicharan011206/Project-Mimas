@@ -26,5 +26,11 @@
     "Minimum 120Hz display refresh rate and 256GB storage (or UFS 3.1+ fast storage).",
     "Fast wired charging support of at least 65W.",
     "Must support all major Indian 5G bands and pass Play Integrity for UPI apps."
-  ]
+  ],
+  "scoring_weights": {
+    "brand_status_ecosystem": 5,
+    "specs_performance": 45,
+    "trust_service_longevity": 15,
+    "price_emi_value": 35
+  }
 }

@@ -26,5 +26,11 @@
     "Compact display size (ideally 6.3 inches or smaller) suitable for comfortable one-handed use.",
     "Minimum 5 years of promised OS and security updates from the manufacturer.",
     "Clean OS with zero ad-ware, no forced OEM telemetry apps, and standard USB-PD charging support."
-  ]
+  ],
+  "scoring_weights": {
+    "brand_status_ecosystem": 20,
+    "specs_performance": 25,
+    "trust_service_longevity": 40,
+    "price_emi_value": 15
+  }
 }

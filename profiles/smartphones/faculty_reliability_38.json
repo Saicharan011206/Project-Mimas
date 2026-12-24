@@ -26,5 +26,11 @@
     "Clean OS experience free of intrusive system ads or undeletable bloatware.",
     "Authorized service center located in Mysuru or reliable doorstep warranty pickup.",
     "At least 3 years of OS upgrades and 4 years of security patches committed officially."
-  ]
+  ],
+  "scoring_weights": {
+    "brand_status_ecosystem": 15,
+    "specs_performance": 15,
+    "trust_service_longevity": 45,
+    "price_emi_value": 25
+  }
 }

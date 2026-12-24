@@ -26,5 +26,11 @@
     "Minimum 256GB storage.",
     "Dedicated optical telephoto camera plus OIS-stabilized 4K video recording.",
     "No heavy frame drops or jarring exposure shifts during handheld video panning."
-  ]
+  ],
+  "scoring_weights": {
+    "brand_status_ecosystem": 20,
+    "specs_performance": 45,
+    "trust_service_longevity": 20,
+    "price_emi_value": 15
+  }
 }

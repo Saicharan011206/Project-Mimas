@@ -26,5 +26,11 @@
     "Minimum 256GB storage with IP68 water/dust resistance.",
     "Official authorized service center presence required in Tier-1 Indian metros.",
     "No unverified third-party warranty or parallel-import units."
-  ]
+  ],
+  "scoring_weights": {
+    "brand_status_ecosystem": 45,
+    "specs_performance": 20,
+    "trust_service_longevity": 20,
+    "price_emi_value": 15
+  }
 }

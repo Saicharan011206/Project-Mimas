@@ -2,15 +2,35 @@
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 FailureBucket = Literal[
-    "NONE",
     "PARSEABILITY_GAP",
     "TRUST_FRICTION",
     "VALUE_SPEC_MISS",
     "MEMORY_MISMATCH",
 ]
+
+
+class ScoringWeights(BaseModel):
+    """Pillar weights (0-100) for a profile; must sum to 100."""
+
+    brand_status_ecosystem: int = Field(ge=0, le=100)
+    specs_performance: int = Field(ge=0, le=100)
+    trust_service_longevity: int = Field(ge=0, le=100)
+    price_emi_value: int = Field(ge=0, le=100)
+
+    @model_validator(mode="after")
+    def _validate_total(self) -> "ScoringWeights":
+        total = (
+            self.brand_status_ecosystem
+            + self.specs_performance
+            + self.trust_service_longevity
+            + self.price_emi_value
+        )
+        if total != 100:
+            raise ValueError(f"ScoringWeights must sum to 100, got {total}.")
+        return self
 
 
 class ProductInput(BaseModel):
@@ -31,10 +51,31 @@ class UserMemoryProfile(BaseModel):
     profile_id: str
     label: str
     market_region: str
+    scoring_weights: ScoringWeights
     explicit_facts: list[str] = Field(default_factory=list)
     inferred_preferences: list[str] = Field(default_factory=list)
     episodic_snippets: list[str] = Field(default_factory=list)
     hard_constraints: list[str] = Field(default_factory=list)
+
+
+class PenaltyItem(BaseModel):
+    """Itemized penalty docked from an option's weighted score."""
+
+    reason: str
+    failure_bucket: FailureBucket
+    points_docked: int = Field(ge=1, le=25)
+
+
+class OptionScorecard(BaseModel):
+    """Per-option pillar scores (0.0-10.0) and itemized penalties."""
+
+    option_id: str
+    brand_status_ecosystem: float = Field(ge=0.0, le=10.0)
+    specs_performance: float = Field(ge=0.0, le=10.0)
+    trust_service_longevity: float = Field(ge=0.0, le=10.0)
+    price_emi_value: float = Field(ge=0.0, le=10.0)
+    penalties: list[PenaltyItem] = Field(default_factory=list)
+    strengths: list[str] = Field(default_factory=list)
 
 
 class EvaluationVerdict(BaseModel):
@@ -42,8 +83,5 @@ class EvaluationVerdict(BaseModel):
 
     tradeoff_analysis: str
     cited_memory_signals: list[str]
-    winning_option_id: str
-    ranked_option_ids: list[str]
-    win_signals: list[str]
-    failure_bucket: FailureBucket
+    option_scorecards: list[OptionScorecard]
     actionable_insight: str

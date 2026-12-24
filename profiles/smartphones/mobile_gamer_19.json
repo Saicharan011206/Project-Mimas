@@ -26,5 +26,11 @@
     "Flat 120Hz+ display with high touch sampling rate (240Hz+).",
     "Upper-midrange or flagship Snapdragon/Dimensity SoC with proven sustained thermal performance.",
     "No aggressive thermal dimming or frame-rate caps reported in long gaming sessions."
-  ]
+  ],
+  "scoring_weights": {
+    "brand_status_ecosystem": 5,
+    "specs_performance": 55,
+    "trust_service_longevity": 15,
+    "price_emi_value": 25
+  }
 }

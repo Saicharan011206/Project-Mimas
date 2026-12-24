@@ -1,7 +1,8 @@
-"""Async LLM runner with option shuffling."""
+"""Async LLM runner with option shuffling and Python-computed scoring."""
 
 import asyncio
 import random
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -14,20 +15,45 @@ from mimas.engine.prompts import (
     build_user_prompt,
     option_id_for_index,
 )
-from mimas.schemas import EvaluationVerdict, ProductInput, UserMemoryProfile
+from mimas.schemas import (
+    EvaluationVerdict,
+    OptionScorecard,
+    PenaltyItem,
+    ProductInput,
+    ScoringWeights,
+    UserMemoryProfile,
+)
+
+
+class ComputedOptionScore(BaseModel):
+    """Python-computed weighted score and de-anonymized scorecard for one option."""
+
+    option_id: str
+    product_name: str
+    is_target: bool
+    weighted_base_score: float
+    total_penalties: int
+    final_score: float
+    pillar_scores: dict[str, float]
+    penalties: list[PenaltyItem]
+    strengths: list[str]
 
 
 class ProfileEvaluationResult(BaseModel):
-    """Mapped outcome for a single User-Memory profile evaluation."""
+    """Mapped and scored outcome for a single User-Memory profile evaluation."""
 
     profile_id: str
     profile_label: str
     target_option_id: str
     option_map: dict[str, str]
+    ranked_options: list[ComputedOptionScore]
     winning_product_name: str
-    ranked_product_names: list[str]
+    target_score: float
+    winner_score: float
     target_rank: int
     target_won: bool
+    target_penalties: list[PenaltyItem]
+    target_strengths: list[str]
     verdict: EvaluationVerdict
 
 
@@ -41,6 +67,7 @@ class SimulationResult(BaseModel):
     wins: int
     win_rate: float
     average_rank: float
+    average_target_score: float
     failure_bucket_counts: dict[str, int]
     top_win_signals: list[tuple[str, int]]
     top_loss_reasons: list[tuple[str, int]]
@@ -81,6 +108,65 @@ def _normalize_option_id(raw: str, valid_ids: set[str]) -> str:
     return cleaned
 
 
+def _deanonymize_text(text: str, option_map: dict[str, str]) -> str:
+    """Replace blinded option labels (e.g. Option A) with real product names."""
+    if not text or not option_map:
+        return text
+    ordered_labels = sorted(option_map.keys(), key=len, reverse=True)
+    pattern = re.compile(
+        r"\b(?:" + "|".join(re.escape(label) for label in ordered_labels) + r")\b",
+        flags=re.IGNORECASE,
+    )
+    lookup = {label.lower(): name for label, name in option_map.items()}
+    return pattern.sub(lambda match: lookup[match.group(0).lower()], text)
+
+
+def _compute_option_score(
+    scorecard: OptionScorecard,
+    weights: ScoringWeights,
+    product_name: str,
+    is_target: bool,
+    option_map: dict[str, str],
+) -> ComputedOptionScore:
+    """Compute weighted 100-point score minus itemized penalties in Python."""
+    weighted_base = (
+        (scorecard.brand_status_ecosystem / 10.0) * weights.brand_status_ecosystem
+        + (scorecard.specs_performance / 10.0) * weights.specs_performance
+        + (scorecard.trust_service_longevity / 10.0) * weights.trust_service_longevity
+        + (scorecard.price_emi_value / 10.0) * weights.price_emi_value
+    )
+    deanonymized_penalties = [
+        PenaltyItem(
+            reason=_deanonymize_text(p.reason, option_map),
+            failure_bucket=p.failure_bucket,
+            points_docked=p.points_docked,
+        )
+        for p in scorecard.penalties
+    ]
+    deanonymized_strengths = [
+        _deanonymize_text(s, option_map) for s in scorecard.strengths
+    ]
+    total_penalties = sum(p.points_docked for p in deanonymized_penalties)
+    final_score = round(max(0.0, min(100.0, weighted_base - total_penalties)), 2)
+
+    return ComputedOptionScore(
+        option_id=scorecard.option_id,
+        product_name=product_name,
+        is_target=is_target,
+        weighted_base_score=round(weighted_base, 2),
+        total_penalties=total_penalties,
+        final_score=final_score,
+        pillar_scores={
+            "brand_status_ecosystem": scorecard.brand_status_ecosystem,
+            "specs_performance": scorecard.specs_performance,
+            "trust_service_longevity": scorecard.trust_service_longevity,
+            "price_emi_value": scorecard.price_emi_value,
+        },
+        penalties=deanonymized_penalties,
+        strengths=deanonymized_strengths,
+    )
+
+
 async def _evaluate_profile(
     client: AsyncOpenAI,
     semaphore: asyncio.Semaphore,
@@ -97,11 +183,13 @@ async def _evaluate_profile(
 
     blinded_options: list[tuple[str, ProductInput]] = []
     option_map: dict[str, str] = {}
+    is_target_map: dict[str, bool] = {}
     target_option_id = ""
     for idx, (is_target, product) in enumerate(candidates):
         option_id = option_id_for_index(idx)
         blinded_options.append((option_id, product))
         option_map[option_id] = _product_label(product)
+        is_target_map[option_id] = is_target
         if is_target:
             target_option_id = option_id
 
@@ -126,32 +214,85 @@ async def _evaluate_profile(
         )
 
     valid_ids = set(option_map.keys())
-    winning_id = _normalize_option_id(verdict.winning_option_id, valid_ids)
-    ranked_ids = [
-        _normalize_option_id(oid, valid_ids) for oid in verdict.ranked_option_ids
-    ]
+    scorecards_by_id: dict[str, OptionScorecard] = {}
+    for card in verdict.option_scorecards:
+        norm_id = _normalize_option_id(card.option_id, valid_ids)
+        if norm_id in valid_ids and norm_id not in scorecards_by_id:
+            scorecards_by_id[norm_id] = card.model_copy(update={"option_id": norm_id})
 
-    if target_option_id in ranked_ids:
-        target_rank = ranked_ids.index(target_option_id) + 1
-    elif winning_id == target_option_id:
-        target_rank = 1
-    else:
-        target_rank = len(candidates)
+    computed_options: list[ComputedOptionScore] = []
+    deanonymized_cards: list[OptionScorecard] = []
+    for option_id, product_name in option_map.items():
+        card = scorecards_by_id.get(option_id)
+        if card is None:
+            card = OptionScorecard(
+                option_id=option_id,
+                brand_status_ecosystem=0.0,
+                specs_performance=0.0,
+                trust_service_longevity=0.0,
+                price_emi_value=0.0,
+                penalties=[
+                    PenaltyItem(
+                        reason=f"{product_name} was omitted from LLM scorecard output.",
+                        failure_bucket="PARSEABILITY_GAP",
+                        points_docked=25,
+                    )
+                ],
+                strengths=[],
+            )
+        computed = _compute_option_score(
+            scorecard=card,
+            weights=profile.scoring_weights,
+            product_name=product_name,
+            is_target=is_target_map[option_id],
+            option_map=option_map,
+        )
+        computed_options.append(computed)
+        deanonymized_cards.append(
+            card.model_copy(
+                update={
+                    "penalties": computed.penalties,
+                    "strengths": computed.strengths,
+                }
+            )
+        )
 
-    target_won = winning_id == target_option_id
-    winning_product_name = option_map.get(winning_id, winning_id)
-    ranked_product_names = [option_map.get(oid, oid) for oid in ranked_ids]
+    ranked_options = sorted(
+        computed_options,
+        key=lambda opt: (-opt.final_score, opt.total_penalties, opt.product_name),
+    )
+    winning_option = ranked_options[0]
+    target_rank = next(
+        idx for idx, opt in enumerate(ranked_options, start=1) if opt.is_target
+    )
+    target_option = ranked_options[target_rank - 1]
+
+    deanonymized_verdict = verdict.model_copy(
+        update={
+            "tradeoff_analysis": _deanonymize_text(
+                verdict.tradeoff_analysis, option_map
+            ),
+            "actionable_insight": _deanonymize_text(
+                verdict.actionable_insight, option_map
+            ),
+            "option_scorecards": deanonymized_cards,
+        }
+    )
 
     return ProfileEvaluationResult(
         profile_id=profile.profile_id,
         profile_label=profile.label,
         target_option_id=target_option_id,
         option_map=option_map,
-        winning_product_name=winning_product_name,
-        ranked_product_names=ranked_product_names,
+        ranked_options=ranked_options,
+        winning_product_name=winning_option.product_name,
+        target_score=target_option.final_score,
+        winner_score=winning_option.final_score,
         target_rank=target_rank,
-        target_won=target_won,
-        verdict=verdict,
+        target_won=winning_option.is_target,
+        target_penalties=target_option.penalties,
+        target_strengths=target_option.strengths,
+        verdict=deanonymized_verdict,
     )
 
 
@@ -166,7 +307,9 @@ async def run_simulation(
 ) -> SimulationResult:
     """Run blinded, shuffled product evaluations across all profiles in parallel."""
     if not settings.llm_api_key.strip():
-        raise ValueError("LLM_API_KEY is not configured. Set it in your environment or .env.")
+        raise ValueError(
+            "LLM_API_KEY is not configured. Set it in your environment or .env."
+        )
     if not competitors:
         raise ValueError("At least one competitor product is required.")
     if not profiles:
@@ -197,20 +340,35 @@ async def run_simulation(
     wins = sum(1 for r in results if r.target_won)
     win_rate = wins / total_profiles
     average_rank = sum(r.target_rank for r in results) / total_profiles
+    average_target_score = round(
+        sum(r.target_score for r in results) / total_profiles, 2
+    )
 
-    bucket_counter = Counter(r.verdict.failure_bucket for r in results)
+    losses = [r for r in results if not r.target_won]
+    bucket_source = losses if losses else results
+    bucket_counter: Counter[str] = Counter()
+    for r in bucket_source:
+        for penalty in r.target_penalties:
+            bucket_counter[penalty.failure_bucket] += 1
+
     win_signal_counter: Counter[str] = Counter()
     loss_reason_counter: Counter[str] = Counter()
-
     for r in results:
         if r.target_won:
-            for signal in r.verdict.win_signals:
+            for signal in r.target_strengths:
                 cleaned = signal.strip()
                 if cleaned:
                     win_signal_counter[cleaned] += 1
         else:
-            reason = r.verdict.actionable_insight.strip() or r.verdict.failure_bucket
-            loss_reason_counter[reason] += 1
+            if r.target_penalties:
+                for p in r.target_penalties:
+                    loss_reason_counter[
+                        f"[{p.failure_bucket}] -{p.points_docked}pts: {p.reason}"
+                    ] += 1
+            else:
+                insight = r.verdict.actionable_insight.strip()
+                if insight:
+                    loss_reason_counter[insight] += 1
 
     return SimulationResult(
         target_name=_product_label(target),
@@ -220,6 +378,7 @@ async def run_simulation(
         wins=wins,
         win_rate=win_rate,
         average_rank=average_rank,
+        average_target_score=average_target_score,
         failure_bucket_counts=dict(bucket_counter),
         top_win_signals=win_signal_counter.most_common(5),
         top_loss_reasons=loss_reason_counter.most_common(5),

@@ -26,5 +26,11 @@
     "No widespread unresolved hardware defect history (e.g., documented display line or motherboard failure waves).",
     "Balanced specs: 120Hz OLED, reliable OIS main camera, and minimum 256GB storage preferred.",
     "Official Indian warranty with accessible service centers in NCR."
-  ]
+  ],
+  "scoring_weights": {
+    "brand_status_ecosystem": 15,
+    "specs_performance": 30,
+    "trust_service_longevity": 20,
+    "price_emi_value": 35
+  }
 }

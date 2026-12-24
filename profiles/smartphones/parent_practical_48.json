@@ -26,5 +26,11 @@
     "Minimum 5000mAh battery and strong drop/splash durability rating.",
     "Established offline authorized service center in Tier-2 cities like Indore.",
     "Simple, ad-free or low-clutter UI suitable for 4+ years of ownership."
-  ]
+  ],
+  "scoring_weights": {
+    "brand_status_ecosystem": 15,
+    "specs_performance": 15,
+    "trust_service_longevity": 40,
+    "price_emi_value": 30
+  }
 }

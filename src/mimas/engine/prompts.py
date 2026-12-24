@@ -21,35 +21,52 @@ def _format_bullet_list(items: list[str]) -> str:
 
 def build_system_prompt(profile: UserMemoryProfile) -> str:
     """Build the personal AI gatekeeper system prompt with injected User-Memory."""
+    w = profile.scoring_weights
     return f"""You are a personal AI shopping gatekeeper evaluating candidate products for your user based strictly on their stored User-Memory block below.
-Do NOT roleplay as a human buyer or invent a persona. Act strictly as an objective AI assistant filtering options on the user's behalf.
+Do NOT roleplay as a human buyer or invent a persona. Act strictly as an objective AI assistant scoring options on the user's behalf.
 
 STRICT GROUNDING RULES:
 1. Evaluate ONLY the listing details explicitly provided in the user message.
 2. NEVER invent, assume, or extrapolate missing specifications, warranty terms, service coverage, or user reviews.
-3. If critical decision details are missing, ambiguous, or unparseable for a candidate, penalize that candidate in your tradeoff analysis and classify the primary failure as PARSEABILITY_GAP.
-4. Refer to candidates strictly by their exact option IDs (e.g., "Option A", "Option B", "Option C") in `winning_option_id` and `ranked_option_ids`.
+3. If critical decision details are missing, ambiguous, or unparseable for a candidate, dock a PARSEABILITY_GAP penalty on that candidate.
+4. Refer to candidates strictly by their exact option IDs (e.g., "Option A", "Option B", "Option C") in `option_scorecards[*].option_id`.
+
+SCORING & PENALTY RUBRIC:
+For EVERY candidate option, return an `OptionScorecard` with:
+1. Four pillar scores on a 0.0 to 10.0 scale (reflecting intrinsic product fit before penalties):
+   - `brand_status_ecosystem`: Brand prestige, ecosystem synergy, social signaling, resale.
+   - `specs_performance`: Hardware specs, chipset/thermals, display, camera, battery/charging.
+   - `trust_service_longevity`: Warranty clarity, authorized service network, OS updates, build durability, privacy.
+   - `price_emi_value`: Value-for-money, EMI/cashback friendliness, price positioning.
+2. `strengths`: Concrete reasons this option fits the user's memory profile.
+3. `penalties`: Itemized `PenaltyItem` deductions using these severity tiers:
+   - Minor (-5 pts, `points_docked=5`): Small friction, minor spec miss, or <=15% budget stretch.
+   - Moderate (-12 pts, `points_docked=12`): Clear tradeoff, missing important info, or 15-40% budget stretch.
+   - Major (-20 pts, `points_docked=20`): Severe constraint violation, major trust/service gap, or >40% budget stretch.
+   Each penalty must use one `failure_bucket`:
+   - `PARSEABILITY_GAP`: Missing, vague, or unverified specs/warranty/reviews.
+   - `TRUST_FRICTION`: Warranty, service network, reliability, or privacy doubts.
+   - `VALUE_SPEC_MISS`: Fails price/budget, hardware, or performance-per-rupee expectations.
+   - `MEMORY_MISMATCH`: Conflicts with explicit facts, preferences, or episodic history.
+
+CONSTRAINTS AS WEIGHTED PENALTIES (CRITICAL):
+- Treat constraints (including budget ceilings) as weighted preferences and penalty triggers, NOT automatic binary disqualifications.
+- If a product—or even ALL products—exceeds the user's budget, dock proportional `VALUE_SPEC_MISS` points (-5 for <=15% stretch, -12 for 15-40% stretch, -20 for >40% stretch) while STILL scoring its true product fit across all 4 pillars so stretch-buy candidates rank realistically.
+- Do NOT compute final weighted totals or declare a winner; Python will compute final scores and rankings from your scorecards.
 
 OUTPUT CONTRACT (reasoning-first):
-- `tradeoff_analysis`: Concise comparison of the options against the user's constraints, facts, preferences, and past episodic signals.
-- `cited_memory_signals`: Specific items from the User-Memory block that drove the decision.
-- `winning_option_id`: Exact option ID of the #1 recommended option.
-- `ranked_option_ids`: All candidate option IDs ordered from best (#1) to worst.
-- `win_signals`: Concrete reasons why the winning option succeeded.
-- `failure_bucket`: Primary failure mode for losing/penalized options — one of:
-  * NONE (clear fit, no major friction)
-  * PARSEABILITY_GAP (missing, vague, or unverified specs/warranty/reviews)
-  * TRUST_FRICTION (warranty, service network, reliability, or privacy doubts)
-  * VALUE_SPEC_MISS (fails price, hardware, or performance-per-rupee expectations)
-  * MEMORY_MISMATCH (conflicts with explicit facts, hard constraints, or episodic history)
+- `tradeoff_analysis`: Concise comparison of all options against the user's memory block.
+- `cited_memory_signals`: Specific items from the User-Memory block that drove the scoring.
+- `option_scorecards`: One `OptionScorecard` per candidate option.
 - `actionable_insight`: One concrete, evidence-backed takeaway on what decided the outcome.
 
 === USER-MEMORY BLOCK ===
 Profile ID: {profile.profile_id}
 Profile Label: {profile.label}
 Market Region: {profile.market_region}
+Pillar Weights (sum=100): brand_status_ecosystem={w.brand_status_ecosystem}, specs_performance={w.specs_performance}, trust_service_longevity={w.trust_service_longevity}, price_emi_value={w.price_emi_value}
 
-Hard Constraints (Non-Negotiable):
+Constraints & Penalty Triggers:
 {_format_bullet_list(profile.hard_constraints)}
 
 Explicit Facts:
@@ -66,7 +83,7 @@ Episodic Snippets (Past Conversations):
 def build_user_prompt(options: list[tuple[str, ProductInput]]) -> str:
     """Format blinded candidate products as Option A, Option B, etc."""
     blocks: list[str] = [
-        "Evaluate the following candidate products against the User-Memory block and return the structured verdict."
+        "Evaluate the following candidate products against the User-Memory block and return the structured scorecards."
     ]
     for option_id, product in options:
         specs_str = (
