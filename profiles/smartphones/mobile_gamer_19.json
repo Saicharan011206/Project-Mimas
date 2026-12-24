@@ -1,0 +1,30 @@
+{
+  "profile_id": "mobile_gamer_19",
+  "label": "Competitive Mobile Gamer (19)",
+  "market_region": "IN-Tier1/2",
+  "explicit_facts": [
+    "First-year college student in Hyderabad who plays competitive BGMI/COD Mobile and Genshin Impact for 3 to 4 hours daily.",
+    "Budget target is Rs 25,000 to Rs 50,000, prioritizing gaming-specific hardware over lifestyle features.",
+    "Tracks sustained FPS stability, vapor chamber cooling area, touch sampling rate, and peak skin temperature in reviews.",
+    "Uses wired IEMs or low-latency TWS during scrims and tournaments."
+  ],
+  "inferred_preferences": [
+    "Prefers flagship-grade Snapdragon or high-end Dimensity chipsets with strong GPU drivers and sustained thermal stability.",
+    "Values bypass charging (charge separation), large vapor chamber cooling, and high instantaneous touch sampling rates.",
+    "Largely ignores camera hype, telephoto lenses, and slim/glass-back aesthetics.",
+    "Prefers flat AMOLED displays to prevent accidental edge touches during claw-grip play."
+  ],
+  "episodic_snippets": [
+    "[2026-07-30] Asked the assistant to ignore camera scores completely and rank phones strictly by 3DMark Wild Life Extreme stability percentage.",
+    "[2026-09-11] Rejected a popular camera-centric mid-ranger after discovering it throttled below 60 FPS after 22 minutes of heavy gaming.",
+    "[2026-10-19] Specifically asked which sub-Rs 45,000 phones support true bypass charging while plugged into a 65W+ adapter.",
+    "[2026-11-08] Noted that curved edges ruined claw-grip aim controls and insisted on a strictly flat display.",
+    "[2026-12-05] Checked stereo speaker balance and microphone noise suppression for squad voice chat."
+  ],
+  "hard_constraints": [
+    "Purchase price must be Rs 50,000 or lower.",
+    "Flat 120Hz+ display with high touch sampling rate (240Hz+).",
+    "Upper-midrange or flagship Snapdragon/Dimensity SoC with proven sustained thermal performance.",
+    "No aggressive thermal dimming or frame-rate caps reported in long gaming sessions."
+  ]
+}

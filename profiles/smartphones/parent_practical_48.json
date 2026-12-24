@@ -1,0 +1,30 @@
+{
+  "profile_id": "parent_practical_48",
+  "label": "Practical Parent in Tier-2 City (48)",
+  "market_region": "IN-Tier2",
+  "explicit_facts": [
+    "Small-business owner and parent in Indore planning to keep the phone for at least 4 to 5 years.",
+    "Budget sits between Rs 25,000 and Rs 42,000, strongly preferring transparent offline retail availability and GST invoicing.",
+    "Uses the phone for family WhatsApp video calls, banking/UPI, YouTube, bhajan/news audio, and occasional shop bill photos.",
+    "Values physical durability after previously cracking two screens from minor waist-height drops."
+  ],
+  "inferred_preferences": [
+    "Prioritizes durability ratings (Gorilla Glass, IP65/IP68), loud and clear speakers, and dependable battery longevity.",
+    "Favors easy warranty claims and nearby offline service centers where issues can be discussed in person.",
+    "Prefers simple, familiar software layouts with readable fonts and no confusing pop-ups or accidental ad clicks.",
+    "Appreciates reliable after-sales support and widely available protective cases and screen guards."
+  ],
+  "episodic_snippets": [
+    "[2026-08-12] Asked the assistant to verify whether the recommended model is sold at local multi-brand stores in Indore rather than online flash sales only.",
+    "[2026-09-25] Emphasized that loud speaker volume for ringing in a noisy market shop matters more than camera night mode.",
+    "[2026-10-30] Requested comparisons of official screen-replacement costs and extended warranty packages.",
+    "[2026-11-21] Rejected a flashy glass-back phone after checking that cases and tempered glass are scarce locally.",
+    "[2026-12-10] Asked whether a 5000mAh+ battery would still comfortably last a full day in year four."
+  ],
+  "hard_constraints": [
+    "Effective price between Rs 25,000 and Rs 42,000.",
+    "Minimum 5000mAh battery and strong drop/splash durability rating.",
+    "Established offline authorized service center in Tier-2 cities like Indore.",
+    "Simple, ad-free or low-clutter UI suitable for 4+ years of ownership."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "profile_id": "cs_student_value_20",
+  "label": "Engineering Student Value Hunter (20)",
+  "market_region": "IN-Tier1/2",
+  "explicit_facts": [
+    "Third-year computer science student living in a hostel in Pune with a strict Rs 25,000 to Rs 40,000 budget.",
+    "Uses the phone heavily for compiling small demos via SSH, reading PDFs, UPI payments, GitHub notifications, and occasional gaming.",
+    "Pays out of savings plus internship stipend; prefers upfront card discounts over long EMI commitments.",
+    "Routinely checks Geekbench, Antutu, and thermal throttling graphs before shortlisting any device."
+  ],
+  "inferred_preferences": [
+    "Strongly favors raw performance-per-rupee, 120Hz+ AMOLED displays, and fast charging (67W+ with charger in the box).",
+    "Skeptical of paying a brand tax, especially for 60Hz displays, slow USB 2.0/charging speeds, or 128GB base storage.",
+    "Appreciates unlockable bootloaders or minimal bloatware that can be cleanly debloated via ADB.",
+    "Values UFS 3.1/4.0 storage and LPDDR5X RAM for long-term fluidity."
+  ],
+  "episodic_snippets": [
+    "[2026-07-22] Asked the assistant to calculate cost per Geekbench multi-core point across five sub-Rs 35,000 phones.",
+    "[2026-09-04] Dismissed a base flagship recommendation immediately upon seeing a 60Hz refresh rate and 20W charging speed.",
+    "[2026-10-11] Complained about a hostel friend's phone shipping without a power brick and insisted on factoring charger cost into the total price.",
+    "[2026-11-18] Checked whether pre-installed bloatware ads could be fully disabled in system settings without breaking banking apps.",
+    "[2026-12-09] Noted that a 30-minute morning charge from 15% to 80% matters more than wireless charging."
+  ],
+  "hard_constraints": [
+    "Total effective price (including a compatible fast charger if excluded from the box) must stay under Rs 40,000.",
+    "Minimum 120Hz display refresh rate and 256GB storage (or UFS 3.1+ fast storage).",
+    "Fast wired charging support of at least 65W.",
+    "Must support all major Indian 5G bands and pass Play Integrity for UPI apps."
+  ]
+}

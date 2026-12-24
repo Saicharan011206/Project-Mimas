@@ -1,12 +1,14 @@
 """Product lookup, fuzzy match, and run logging."""
 
 import re
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import Engine, func, text
 from sqlmodel import Session, SQLModel, create_engine, select
 
-from mimas.db.models import MarketOutcome, Product, SimulationRun
+from mimas.db.models import MarketOutcome, Product, ProductSource, SimulationRun
+from mimas.schemas import ProductInput
 
 
 def normalize_slug(brand: str, model_name: str) -> str:
@@ -84,3 +86,83 @@ def fetch_competitors(
         Product.is_verified.desc(),
     ).limit(limit)
     return list(session.exec(stmt).all())
+
+
+def upsert_product(
+    session: Session,
+    product_input: ProductInput,
+    *,
+    source: ProductSource = "user_submitted",
+) -> Product:
+    """Insert or update a product record keyed by category and normalized_slug."""
+    slug = normalize_slug(product_input.brand, product_input.model_name)
+    stmt = select(Product).where(
+        Product.category == product_input.category,
+        Product.normalized_slug == slug,
+    )
+    existing = session.exec(stmt).first()
+    if existing is not None:
+        existing.price_inr = product_input.price_inr
+        existing.specs = product_input.specs
+        existing.warranty_service_notes = product_input.warranty_service_notes
+        session.add(existing)
+        session.commit()
+        session.refresh(existing)
+        return existing
+
+    product = Product(
+        category=product_input.category,
+        brand=product_input.brand,
+        model_name=product_input.model_name,
+        normalized_slug=slug,
+        price_inr=product_input.price_inr,
+        specs=product_input.specs,
+        warranty_service_notes=product_input.warranty_service_notes,
+        source=source,
+    )
+    session.add(product)
+    session.commit()
+    session.refresh(product)
+    return product
+
+
+def save_simulation_run(
+    session: Session,
+    *,
+    target_product_id: UUID,
+    competitor_ids: list[UUID],
+    model_used: str,
+    win_rate: float,
+    diagnostics: dict[str, Any],
+) -> SimulationRun:
+    """Persist a completed simulation run to PostgreSQL."""
+    run = SimulationRun(
+        target_product_id=target_product_id,
+        competitor_ids=[str(cid) for cid in competitor_ids],
+        model_used=model_used,
+        win_rate=win_rate,
+        diagnostics=diagnostics,
+    )
+    session.add(run)
+    session.commit()
+    session.refresh(run)
+    return run
+
+
+def save_market_outcome(
+    session: Session,
+    *,
+    product_id: UUID,
+    actual_sold_price_inr: int | None = None,
+    discovery_channel: str | None = None,
+) -> MarketOutcome:
+    """Persist an anonymous real-world market outcome for a product."""
+    outcome = MarketOutcome(
+        product_id=product_id,
+        actual_sold_price_inr=actual_sold_price_inr,
+        discovery_channel=discovery_channel,
+    )
+    session.add(outcome)
+    session.commit()
+    session.refresh(outcome)
+    return outcome

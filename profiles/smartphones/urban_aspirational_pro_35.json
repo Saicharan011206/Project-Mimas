@@ -1,0 +1,30 @@
+{
+  "profile_id": "urban_aspirational_pro_35",
+  "label": "Tier-1 Corporate Manager (35)",
+  "market_region": "IN-Tier1",
+  "explicit_facts": [
+    "Works as a senior corporate manager in Bengaluru with frequent client meetings and domestic travel.",
+    "Budget flexibility up to Rs 85,000 when 12-month No-Cost EMI is available on major credit cards.",
+    "Currently uses an older flagship phone paired with wireless earbuds and a laptop ecosystem.",
+    "Replaces primary smartphone every 2.5 to 3 years and trades in the previous device via official exchange programs."
+  ],
+  "inferred_preferences": [
+    "Favors Apple and Samsung flagship lines for social signaling, executive polish, and predictable build quality.",
+    "Values strong resale value and official authorized service networks in metro cities.",
+    "Prefers reliable point-and-shoot cameras for family events and travel over manual pro controls.",
+    "Prioritizes crisp display visibility outdoors, dependable call quality, and eSIM/5G roaming reliability."
+  ],
+  "episodic_snippets": [
+    "[2026-08-19] Asked the assistant to compare trade-in depreciation curves after 30 months between flagship iOS and Android devices in India.",
+    "[2026-09-28] Mentioned that carrying a power bank during full-day client summits is unacceptable and asked for low-idle-drain options.",
+    "[2026-10-14] Filtered out two high-spec challenger brands after noting colleagues did not recognize the models during an offsite.",
+    "[2026-11-03] Checked HDFC and ICICI 12-month No-Cost EMI math and asked to exclude offers requiring hidden processing fees above Rs 1,000.",
+    "[2026-12-01] Rejected a 256GB variant with no official walk-in service center within 10 km of Indiranagar."
+  ],
+  "hard_constraints": [
+    "Effective purchase price must not exceed Rs 85,000 (or equivalent 12-month No-Cost EMI plan).",
+    "Minimum 256GB storage with IP68 water/dust resistance.",
+    "Official authorized service center presence required in Tier-1 Indian metros.",
+    "No unverified third-party warranty or parallel-import units."
+  ]
+}

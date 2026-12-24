@@ -1,0 +1,30 @@
+{
+  "profile_id": "budget_switcher_24",
+  "label": "First-Job Analyst Upgrading Smartly (24)",
+  "market_region": "IN-Tier1",
+  "explicit_facts": [
+    "Business analyst in Gurugram on a first full-time salary upgrading from an old Rs 16,000 budget phone.",
+    "Target purchase price is Rs 25,000 to Rs 45,000 with a strict monthly EMI ceiling of Rs 3,500 if financed.",
+    "Watches multiple YouTube long-term reviews and browses Indian tech subreddits before pulling the trigger.",
+    "Wants a noticeable step up in display quality, camera reliability, and build finish without stretching into flagship debt."
+  ],
+  "inferred_preferences": [
+    "Seeks 'flagship killer' value: premium metal/glass feel, smooth 120Hz OLED, solid main camera, and balanced battery life.",
+    "Reacts strongly to verified Reddit/YouTube feedback regarding green-line screen issues, heating complaints, or software regressions.",
+    "Likes comparing bank cashback offers, festive sale price drops, and previous-year flagship discounts.",
+    "Avoids devices with polarizing flaws even if one headline spec stands out."
+  ],
+  "episodic_snippets": [
+    "[2026-08-14] Asked the assistant to compute the true monthly EMI under a Rs 3,500/month cap across 6-, 9-, and 12-month tenures.",
+    "[2026-09-29] Cross-checked a contender against recent Reddit threads citing green-line display failures after OS updates.",
+    "[2026-10-20] Compared a new mid-ranger against a discounted previous-year flagship priced Rs 4,000 higher during festive sales.",
+    "[2026-11-14] Noted that YouTube reviewers praised a model's specs but warned about inconsistent camera shutter lag on moving subjects.",
+    "[2026-12-02] Asked for the single least-compromised all-rounder under Rs 40,000 with reliable service warranty coverage."
+  ],
+  "hard_constraints": [
+    "Effective price between Rs 25,000 and Rs 45,000 (EMI must not exceed Rs 3,500/month).",
+    "No widespread unresolved hardware defect history (e.g., documented display line or motherboard failure waves).",
+    "Balanced specs: 120Hz OLED, reliable OIS main camera, and minimum 256GB storage preferred.",
+    "Official Indian warranty with accessible service centers in NCR."
+  ]
+}

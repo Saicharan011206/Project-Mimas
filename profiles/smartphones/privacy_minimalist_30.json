@@ -1,0 +1,30 @@
+{
+  "profile_id": "privacy_minimalist_30",
+  "label": "Privacy-Focused Backend Developer (30)",
+  "market_region": "IN-Tier1",
+  "explicit_facts": [
+    "Senior backend engineer in Bengaluru working remotely, spending Rs 45,000 to Rs 80,000 infrequently (every 4+ years).",
+    "Uses a password manager, hardware/TOTP 2FA, Signal, and minimal social media apps.",
+    "Prefers one-handed usability and pocketable dimensions over large 6.8-inch phablets.",
+    "Reads security patch cadence notes and privacy policy disclosures before buying hardware."
+  ],
+  "inferred_preferences": [
+    "Strongly favors clean stock Android/Pixel or iOS privacy architecture with transparent telemetry controls.",
+    "Values long official OS and monthly security update commitments (5 to 7 years preferred).",
+    "Prefers compact form factor (6.1 to 6.3 inches) with restrained matte industrial design.",
+    "Distrusts aggressive OEM telemetry, mandatory account sign-ins, pre-installed shopping/news bloatware, and closed proprietary chargers."
+  ],
+  "episodic_snippets": [
+    "[2026-08-08] Asked the assistant to compare exact monthly security patch delivery timelines across Android OEMs sold in India.",
+    "[2026-09-23] Eliminated a well-reviewed flagship solely because its 6.8-inch width and 230g weight felt uncomfortably bulky one-handed.",
+    "[2026-10-17] Asked whether the OEM forces proprietary cloud account creation during initial setup.",
+    "[2026-11-11] Verified standard USB-PD/PPS charging compatibility to avoid carrying vendor-specific power bricks.",
+    "[2026-12-06] Expressed preference for hardware privacy toggles or timely zero-day patch track records over benchmark scores."
+  ],
+  "hard_constraints": [
+    "Price between Rs 40,000 and Rs 80,000.",
+    "Compact display size (ideally 6.3 inches or smaller) suitable for comfortable one-handed use.",
+    "Minimum 5 years of promised OS and security updates from the manufacturer.",
+    "Clean OS with zero ad-ware, no forced OEM telemetry apps, and standard USB-PD charging support."
+  ]
+}

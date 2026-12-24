@@ -1,0 +1,30 @@
+{
+  "profile_id": "faculty_reliability_38",
+  "label": "College Professor Focused on Reliability (38)",
+  "market_region": "IN-Tier2",
+  "explicit_facts": [
+    "Associate professor at a state university in Mysuru; uses phone primarily for calls, email, WhatsApp department groups, document scanning, and navigation.",
+    "Comfortable spending Rs 30,000 to Rs 55,000 for a dependable device intended to last 3.5 to 4 years.",
+    "Has low patience for software bugs, push notification spam, or frequent troubleshooting.",
+    "Needs reliable all-day battery life from 7:30 AM lectures through 8:00 PM commutes."
+  ],
+  "inferred_preferences": [
+    "Prefers clean, predictable UI with zero bloatware, no lock-screen glance ads, and minimal duplicate system apps.",
+    "Prioritizes brands with strong, transparent local service center networks and affordable out-of-warranty repair parts.",
+    "Values clear voice-call audio, strong cellular reception inside concrete campus buildings, and legible daylight display.",
+    "Favors conservative, proven hardware over experimental foldables or aggressive spec-sheet gimmicks."
+  ],
+  "episodic_snippets": [
+    "[2026-08-05] Asked the assistant which Android skins in India ship without promotional notifications or hot-apps folders.",
+    "[2026-09-16] Mentioned waiting three weeks for a spare display on a previous lesser-known brand and vowed never to repeat that experience.",
+    "[2026-10-22] Tested document scanning clarity in classroom lighting and favored consistent text sharpness over saturated portrait filters.",
+    "[2026-11-12] Asked for the screen-on-time degradation outlook after 24 months of light-to-moderate office use.",
+    "[2026-12-03] Ruled out a curved-screen model after checking accidental drop repair pricing."
+  ],
+  "hard_constraints": [
+    "Price between Rs 28,000 and Rs 55,000.",
+    "Clean OS experience free of intrusive system ads or undeletable bloatware.",
+    "Authorized service center located in Mysuru or reliable doorstep warranty pickup.",
+    "At least 3 years of OS upgrades and 4 years of security patches committed officially."
+  ]
+}

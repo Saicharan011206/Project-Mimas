@@ -1,0 +1,30 @@
+{
+  "profile_id": "creator_camera_26",
+  "label": "Freelance Content Creator (26)",
+  "market_region": "IN-Tier1",
+  "explicit_facts": [
+    "Freelance short-form video creator and photographer in Mumbai shooting Reels, café reviews, and client product clips.",
+    "Budget ranges from Rs 45,000 to Rs 85,000, justified as a work tool for client deliverables.",
+    "Shoots frequently in mixed indoor café lighting and golden-hour outdoor environments.",
+    "Regularly offloads 4K footage to a laptop or external SSD for editing in DaVinci Resolve and CapCut."
+  ],
+  "inferred_preferences": [
+    "Prioritizes 4K60 video stabilization, consistent natural skin tones (avoiding over-sharpened HDR), and seamless lens switching while recording.",
+    "Values a dedicated telephoto lens (2x-5x optical) for framing portraits and B-roll without digital mush.",
+    "Cares deeply about USB transfer speeds (USB 3.x), reliable microphone audio capture, and minimum 256GB/512GB storage.",
+    "Accepts modest charging speeds if camera reliability, OIS/EIS stability, and color science are class-leading."
+  ],
+  "episodic_snippets": [
+    "[2026-08-27] Asked the assistant to flag any phone capped at USB 2.0 transfer speeds when offloading multi-gigabyte 4K clips.",
+    "[2026-09-19] Disqualified a rival flagship after seeing side-by-side samples with overly whitewashed Indian skin tones under tungsten café lights.",
+    "[2026-10-25] Specifically asked whether 4K60 recording allows switching between ultrawide, main, and telephoto lenses without dropping frames.",
+    "[2026-11-15] Prioritized strong optical stabilization over high megapixel counts for handheld walk-and-talk Reels.",
+    "[2026-12-08] Noted that 128GB fills up within two client shoots and requested 256GB as the baseline comparison."
+  ],
+  "hard_constraints": [
+    "Price must not exceed Rs 85,000.",
+    "Minimum 256GB storage.",
+    "Dedicated optical telephoto camera plus OIS-stabilized 4K video recording.",
+    "No heavy frame drops or jarring exposure shifts during handheld video panning."
+  ]
+}
